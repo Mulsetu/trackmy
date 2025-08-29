@@ -5,18 +5,45 @@ interface CardProps {
   children: React.ReactNode;
   className?: string;
   padding?: 'none' | 'sm' | 'md' | 'lg';
+  shadow?: 'none' | 'sm' | 'md' | 'lg';
+  border?: boolean;
+  hover?: boolean;
 }
 
-const Card: React.FC<CardProps> = ({ children, className = '', padding = 'md' }) => {
+const Card: React.FC<CardProps> = ({ 
+  children, 
+  className = '',
+  padding = 'md',
+  shadow = 'sm',
+  border = true,
+  hover = false
+}) => {
   const paddingStyles = {
     none: '',
     sm: 'p-3',
     md: 'p-4 sm:p-6',
-    lg: 'p-6 sm:p-8',
+    lg: 'p-6 sm:p-8'
   };
 
+  const shadowStyles = {
+    none: '',
+    sm: 'shadow-sm',
+    md: 'shadow-md',
+    lg: 'shadow-lg'
+  };
+
+  const borderStyles = border ? 'border border-slate-200' : '';
+  const hoverStyles = hover ? 'hover:shadow-md transition-shadow duration-200' : '';
+
   return (
-    <div className={`bg-white rounded-xl shadow-md ${paddingStyles[padding]} ${className}`}>
+    <div className={`
+      bg-white rounded-lg
+      ${paddingStyles[padding]}
+      ${shadowStyles[shadow]}
+      ${borderStyles}
+      ${hoverStyles}
+      ${className}
+    `}>
       {children}
     </div>
   );

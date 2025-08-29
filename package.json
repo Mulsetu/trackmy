@@ -1,26 +1,41 @@
 {
-  "name": "investor-&-startup-tracker",
+  "name": "trackmystartup",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "build:pwa": "tsc && vite build && npm run generate-pwa-assets",
+    "generate-pwa-assets": "node scripts/generate-pwa-assets.js",
+    "preview": "vite preview",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "test:mobile": "npm run build && npx serve dist -p 3000",
+    "test:pwa": "node scripts/test-mobile.js",
+    "lighthouse": "npx lighthouse http://localhost:3000 --output=json --output-path=./lighthouse-report.json --chrome-flags=\"--headless\"",
+    "audit:mobile": "npm run test:pwa && npm run lighthouse"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.53.0",
-    "lucide-react": "^0.535.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "recharts": "^3.1.0"
+    "lucide-react": "^0.535.0",
+    "recharts": "^3.1.0",
+    "@supabase/supabase-js": "^2.53.0"
   },
   "devDependencies": {
-    "@types/node": "^22.14.0",
-    "autoprefixer": "^10.4.21",
-    "postcss": "^8.5.6",
-    "tailwindcss": "^4.1.12",
-    "typescript": "~5.8.2",
-    "vite": "^6.2.0"
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@typescript-eslint/eslint-plugin": "^7.2.0",
+    "@typescript-eslint/parser": "^7.2.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^8.57.0",
+    "eslint-plugin-react-hooks": "^4.6.2",
+    "eslint-plugin-react-refresh": "^0.4.6",
+    "typescript": "^5.2.2",
+    "vite": "^5.2.0",
+    "vite-plugin-pwa": "^0.19.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }

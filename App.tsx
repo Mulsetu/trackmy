@@ -23,6 +23,12 @@ import LandingPage from './components/LandingPage';
 import { Briefcase, BarChart3, LogOut } from 'lucide-react';
 import LogoTMS from './components/public/logoTMS.svg';
 import { FacilitatorCodeDisplay } from './components/FacilitatorCodeDisplay';
+import MobileNavigation from './components/MobileNavigation';
+import OfflineStatus from './components/OfflineStatus';
+import MobileLoading from './components/MobileLoading';
+import PWAInstallPrompt from './components/PWAInstallPrompt';
+import MobileErrorBoundary from './components/MobileErrorBoundary';
+import { initPerformanceMonitoring } from './utils/mobilePerformance';
 
 const App: React.FC = () => {
   const [view, setView] = useState<'startupHealth' | 'dashboard'>('dashboard');
@@ -61,6 +67,9 @@ const App: React.FC = () => {
 
   useEffect(() => {
     let isMounted = true;
+    
+    // Initialize performance monitoring
+    initPerformanceMonitoring();
     
     const initializeAuth = async () => {
       try {
@@ -570,7 +579,7 @@ const App: React.FC = () => {
     
     // For startup users, we'll set the view after data is loaded
     if (user.role !== 'Startup') {
-      setView('investor'); // Default view for non-startup users
+      setView('dashboard'); // Default view for non-startup users
     }
   }, []);
 
@@ -608,7 +617,7 @@ const App: React.FC = () => {
       setCurrentUser(null);
       setSelectedStartup(null);
       setCurrentPage('login');
-      setView('investor');
+      setView('dashboard');
     } catch (error) {
       console.error('Logout failed:', error);
     }
@@ -1092,22 +1101,7 @@ const App: React.FC = () => {
 
   if (isLoading) {
       console.log('Rendering loading screen...', { isAuthenticated, currentUser: !!currentUser });
-      return (
-          <div className="flex items-center justify-center min-h-screen bg-slate-50 text-brand-primary">
-              <div className="flex flex-col items-center gap-4">
-                  <BarChart3 className="w-16 h-16 animate-pulse" />
-                  <p className="text-xl font-semibold">Loading Application...</p>
-                  <p className="text-sm text-slate-600">
-                    Auth: {isAuthenticated ? 'Yes' : 'No'} | 
-                    User: {currentUser ? 'Yes' : 'No'} | 
-                    Role: {currentUser?.role || 'None'}
-                  </p>
-                  {loadingProgress && (
-                      <p className="text-sm text-slate-600">{loadingProgress}</p>
-                  )}
-              </div>
-          </div>
-      )
+      return <MobileLoading />
   }
 
   // Check if we need to show complete-registration page (even when authenticated)
@@ -1369,19 +1363,23 @@ const App: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800">
-      <header className="bg-white shadow-sm sticky top-0 z-50">
+    <MobileErrorBoundary>
+      <div className="min-h-screen bg-slate-100 text-slate-800">
+        <OfflineStatus />
+        <header className="bg-white shadow-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
           <div className="flex items-center gap-3">
             <img src={LogoTMS} alt="TrackMyStartup" className="h-8 w-8 scale-[5] md:scale-[4] lg:scale-[5] xl:scale-[6] origin-left" />
           </div>
-           <div className="flex items-center gap-6">
+          
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center gap-6">
             {currentUser?.role === 'Investor' && (
-                <div className="hidden sm:block text-sm text-slate-500 bg-slate-100 px-3 py-1.5 rounded-md font-mono">
-                    Investor Code: <span className="font-semibold text-brand-primary">
-                        {currentUser.investor_code || currentUser.investorCode || 'Not Set'}
+                <div className="text-sm text-slate-500 bg-slate-100 px-3 py-1.5 rounded-md font-mono">
+                    Investor Code:                     <span className="font-semibold text-brand-primary">
+                        {currentUser.investor_code || 'Not Set'}
                     </span>
-                    {!currentUser.investor_code && !currentUser.investorCode && (
+                    {!currentUser.investor_code && (
                         <span className="text-red-500 text-xs ml-2">⚠️ Code missing</span>
                     )}
                 </div>
@@ -1398,7 +1396,24 @@ const App: React.FC = () => {
                 <LogOut className="h-4 w-4" />
                 Logout
             </button>
-           </div>
+          </div>
+
+          {/* Mobile Navigation */}
+          <div className="lg:hidden flex items-center gap-2">
+            {currentUser?.role === 'Investor' && (
+                <div className="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded font-mono">
+                    <span className="font-semibold text-brand-primary">
+                        {currentUser.investor_code || 'Not Set'}
+                    </span>
+                </div>
+            )}
+            
+            <MobileNavigation
+              currentUser={currentUser}
+              onLogout={handleLogout}
+              onNavigateToDashboard={() => setView('dashboard')}
+            />
+          </div>
         </div>
       </header>
       
@@ -1422,8 +1437,12 @@ const App: React.FC = () => {
       <main className="container mx-auto p-4 sm:p-6 lg:p-8">
         <MainContent key={`${viewKey}-${forceRender}`} />
       </main>
-    </div>
-  );
-};
+      
+      {/* PWA Install Prompt */}
+      <PWAInstallPrompt />
+        </div>
+      </MobileErrorBoundary>
+    );
+  };
 
 export default App;

@@ -14,6 +14,23 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
+      },
+
+      build: {
+        target: 'es2015',
+        minify: 'terser',
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              vendor: ['react', 'react-dom'],
+              ui: ['lucide-react']
+            }
+          }
+        }
+      },
+      server: {
+        host: true,
+        port: 5173
       }
     };
 });

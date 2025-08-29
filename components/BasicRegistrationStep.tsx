@@ -170,21 +170,29 @@ export const BasicRegistrationStep: React.FC<BasicRegistrationStepProps> = ({
   }
 
   return (
-    <>
+    <div className="w-full flex flex-col items-center">
       {onNavigateToLanding && (
-        <div className="w-full max-w-2xl mx-auto mb-4">
+        <div className="w-full max-w-2xl mb-4 flex justify-start">
           <button
             onClick={onNavigateToLanding}
             className="text-sm text-slate-500 hover:text-slate-700 underline"
-            aria-label="Back to Landing"
+            aria-label="Back"
+
+
+    
           >
-            ← Back to Landing
+            ← Back
           </button>
         </div>
       )}
     <Card className="w-full max-w-2xl">
       <div className="text-center mb-8">
-        <img src={LogoTMS} alt="TrackMyStartup" className="mx-auto h-40 w-40" />
+        <img 
+          src={LogoTMS} 
+          alt="TrackMyStartup" 
+          className="mx-auto h-40 w-40 cursor-pointer hover:opacity-80 transition-opacity" 
+          onClick={onNavigateToLanding}
+        />
         <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">Create a new account</h2>
         <p className="mt-2 text-sm text-slate-600">
           Or{' '}
@@ -195,16 +203,7 @@ export const BasicRegistrationStep: React.FC<BasicRegistrationStepProps> = ({
             sign in to your existing account
           </button>
         </p>
-        {onNavigateToLanding && (
-          <p className="mt-2 text-xs text-slate-500">
-            <button
-              onClick={onNavigateToLanding}
-              className="underline hover:text-slate-700"
-            >
-              ← Back to Landing
-            </button>
-          </p>
-        )}
+
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -327,7 +326,7 @@ export const BasicRegistrationStep: React.FC<BasicRegistrationStepProps> = ({
           {isLoading ? 'Creating Account...' : 'Create Account'}
         </Button>
       </form>
-    </Card>
-    </>
-  );
+        </Card>
+    </div>
+   );
 };
