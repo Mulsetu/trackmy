@@ -19,6 +19,7 @@ import { TwoStepRegistration } from './components/TwoStepRegistration';
 import { CompleteRegistrationPage } from './components/CompleteRegistrationPage';
 import ResetPasswordPage from './components/ResetPasswordPage';
 import LandingPage from './components/LandingPage';
+import PWATestPage from './components/PWATestPage';
 
 import { Briefcase, BarChart3, LogOut } from 'lucide-react';
 import LogoTMS from './components/public/logoTMS.svg';
@@ -1158,6 +1159,8 @@ const App: React.FC = () => {
                   onNavigateToLogin={() => setCurrentPage('login')} 
                   onNavigateToLanding={() => setCurrentPage('landing')}
                 />
+            ) : currentPage === 'pwa-test' ? (
+                <PWATestPage />
             ) : (
                 <CompleteRegistrationPage 
                   onNavigateToRegister={() => setCurrentPage('register')}
